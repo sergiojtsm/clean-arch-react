@@ -144,17 +144,17 @@ solo las coincidentes; editar una `proposed`; intentar borrar una `accepted` →
 ### Tests for User Story 3 (application layer)
 
 - [X] T036 [P] [US3] Write failing tests for `ListAdrs` (filter status/scope, AND semantics) in `tests/application/ListAdrs.test.ts` _(done early — needed by US1 list view)_
-- [ ] T037 [P] [US3] Write failing tests for `EditAdr` (only when proposed, FrozenContentError otherwise) in `tests/application/EditAdr.test.ts`
-- [ ] T038 [P] [US3] Write failing tests for `DeleteAdr` (only proposed/rejected, NotDeletableError otherwise) in `tests/application/DeleteAdr.test.ts`
+- [X] T037 [P] [US3] Write failing tests for `EditAdr` (only when proposed, FrozenContentError otherwise) in `tests/application/EditAdr.test.ts`
+- [X] T038 [P] [US3] Write failing tests for `DeleteAdr` (only proposed/rejected, NotDeletableError otherwise) in `tests/application/DeleteAdr.test.ts`
 
 ### Implementation for User Story 3
 
 - [X] T039 [P] [US3] Implement `ListAdrs` use case in `src/application/use-cases/ListAdrs.ts` _(done early — needed by US1 list view)_
-- [ ] T040 [P] [US3] Implement `EditAdr` use case in `src/application/use-cases/EditAdr.ts`
-- [ ] T041 [P] [US3] Implement `DeleteAdr` use case in `src/application/use-cases/DeleteAdr.ts`
-- [ ] T042 [P] [US3] Implement `filtersStore` (Zustand: active status/scope filters) in `src/ui/state/filtersStore.ts`
-- [ ] T043 [US3] Extend `useAdrs` with filter params and `useAdrMutations` with edit/delete in `src/ui/hooks/useAdrs.ts` and `src/ui/hooks/useAdrMutations.ts` (depends on T039, T040, T041)
-- [ ] T044 [US3] Add filter controls to `AdrList` and edit/delete actions to `AdrDetail` in `src/ui/components/AdrList.tsx` and `src/ui/components/AdrDetail.tsx` (depends on T042, T043)
+- [X] T040 [P] [US3] Implement `EditAdr` use case in `src/application/use-cases/EditAdr.ts`
+- [X] T041 [P] [US3] Implement `DeleteAdr` use case in `src/application/use-cases/DeleteAdr.ts`
+- [X] T042 [P] [US3] Implement `filtersStore` (Zustand: active status/scope filters) in `src/ui/state/filtersStore.ts`
+- [X] T043 [US3] Extend `useAdrs` with filter params and `useAdrMutations` with edit/delete in `src/ui/hooks/useAdrs.ts` and `src/ui/hooks/useAdrMutations.ts` (depends on T039, T040, T041)
+- [X] T044 [US3] Add filter controls to `AdrList` and edit/delete actions to `AdrDetail` in `src/ui/components/AdrList.tsx` and `src/ui/components/AdrDetail.tsx` (depends on T042, T043)
 
 **Checkpoint**: Las tres historias funcionan de forma independiente.
 

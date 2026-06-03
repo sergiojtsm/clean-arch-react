@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Adr } from '@domain/adr/Adr';
 import { type CreateAdrInput } from '@application/use-cases/CreateAdr';
+import { type EditAdrInput } from '@application/use-cases/EditAdr';
 import { useUseCases } from '@ui/composition/useUseCases';
 
 /** Invalidate every ADR query (list + any detail) after a write. */
@@ -38,6 +39,26 @@ export function useRejectAdr() {
   const invalidate = useInvalidateAdrs();
   return useMutation<Adr, Error, string>({
     mutationFn: (id) => rejectDecision.execute(id),
+    onSuccess: invalidate,
+  });
+}
+
+/** Mutation to edit a proposed decision's content. */
+export function useEditAdr() {
+  const { editAdr } = useUseCases();
+  const invalidate = useInvalidateAdrs();
+  return useMutation<Adr, Error, EditAdrInput>({
+    mutationFn: (input) => editAdr.execute(input),
+    onSuccess: invalidate,
+  });
+}
+
+/** Mutation to delete a proposed/rejected decision. */
+export function useDeleteAdr() {
+  const { deleteAdr } = useUseCases();
+  const invalidate = useInvalidateAdrs();
+  return useMutation<void, Error, string>({
+    mutationFn: (id) => deleteAdr.execute(id),
     onSuccess: invalidate,
   });
 }

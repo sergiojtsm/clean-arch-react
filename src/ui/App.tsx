@@ -32,10 +32,7 @@ function AdrManagementPage() {
         <h2 className="mb-5 text-sm font-medium uppercase tracking-widest text-cyan">
           New decision
         </h2>
-        <AdrForm
-          supersedeTarget={superseding}
-          onClearSupersede={() => setSuperseding(null)}
-        />
+        <AdrForm supersedeTarget={superseding} onClearSupersede={() => setSuperseding(null)} />
       </section>
 
       <section className="mb-10">
@@ -45,7 +42,11 @@ function AdrManagementPage() {
 
       {selected != null && (
         <section>
-          <AdrDetail adr={selected} onSupersede={setSuperseding} />
+          <AdrDetail
+            adr={selected}
+            onSupersede={setSuperseding}
+            onDeleted={() => setSelectedId(null)}
+          />
         </section>
       )}
     </main>
