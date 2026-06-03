@@ -13,16 +13,29 @@ function AdrManagementPage() {
   const { data: selected } = useAdr(selectedId);
 
   return (
-    <main>
-      <h1>ADR Tracker</h1>
+    <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+      <header className="mb-10">
+        <p className="text-sm text-comment">~/adr-tracker</p>
+        <h1 className="mt-1 flex items-baseline gap-2 text-2xl font-bold tracking-tight text-fg">
+          <span className="text-green" aria-hidden="true">
+            $
+          </span>
+          ADR Tracker
+        </h1>
+        <p className="mt-2 text-sm text-fg-dark">
+          Architecture Decision Records — propose, record, and review decisions.
+        </p>
+      </header>
 
-      <section>
-        <h2>New decision</h2>
+      <section className="mb-10 rounded-lg border border-border bg-bg-dark p-5 sm:p-6">
+        <h2 className="mb-5 text-sm font-medium uppercase tracking-widest text-cyan">
+          New decision
+        </h2>
         <AdrForm />
       </section>
 
-      <section>
-        <h2>Decisions</h2>
+      <section className="mb-10">
+        <h2 className="mb-4 text-sm font-medium uppercase tracking-widest text-cyan">Decisions</h2>
         <AdrList selectedId={selectedId} onSelect={setSelectedId} />
       </section>
 

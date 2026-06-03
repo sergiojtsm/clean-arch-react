@@ -29,28 +29,87 @@ export function AdrForm() {
     });
   }
 
+  const fieldLabel = 'mb-1.5 block text-sm font-medium text-fg-dark';
+  const fieldInput =
+    'w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-fg ' +
+    'placeholder:text-comment transition-colors hover:border-comment ' +
+    'focus:border-blue focus:outline-none';
+
   return (
-    <form onSubmit={handleSubmit}>
-      <label>
-        Title
-        <input value={title} onChange={(e) => setTitle(e.target.value)} />
-      </label>
-      <label>
-        Scope / module
-        <input value={scope} onChange={(e) => setScope(e.target.value)} />
-      </label>
-      <label>
-        Context
-        <textarea value={context} onChange={(e) => setContext(e.target.value)} />
-      </label>
-      <label>
-        Decision
-        <textarea value={decision} onChange={(e) => setDecision(e.target.value)} />
-      </label>
-      {error !== null && <p role="alert">{error}</p>}
-      <button type="submit" disabled={createAdr.isPending}>
-        {createAdr.isPending ? 'Saving…' : 'Create decision'}
-      </button>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div>
+          <label htmlFor="adr-title" className={fieldLabel}>
+            Title
+          </label>
+          <input
+            id="adr-title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Use React Query for server state"
+            className={fieldInput}
+          />
+        </div>
+        <div>
+          <label htmlFor="adr-scope" className={fieldLabel}>
+            Scope / module
+          </label>
+          <input
+            id="adr-scope"
+            value={scope}
+            onChange={(e) => setScope(e.target.value)}
+            placeholder="ui/data-fetching"
+            className={fieldInput}
+          />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="adr-context" className={fieldLabel}>
+          Context
+        </label>
+        <textarea
+          id="adr-context"
+          value={context}
+          onChange={(e) => setContext(e.target.value)}
+          placeholder="What forces are at play? What problem are we solving?"
+          rows={3}
+          className={`${fieldInput} min-h-24 resize-y`}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="adr-decision" className={fieldLabel}>
+          Decision
+        </label>
+        <textarea
+          id="adr-decision"
+          value={decision}
+          onChange={(e) => setDecision(e.target.value)}
+          placeholder="What did we decide, and why?"
+          rows={3}
+          className={`${fieldInput} min-h-24 resize-y`}
+        />
+      </div>
+
+      {error !== null && (
+        <p
+          role="alert"
+          className="rounded-md border border-red/40 bg-red/10 px-3 py-2 text-sm text-red"
+        >
+          {error}
+        </p>
+      )}
+
+      <div>
+        <button
+          type="submit"
+          disabled={createAdr.isPending}
+          className="rounded-md border border-green/50 bg-green/15 px-4 py-2 text-sm font-medium text-green transition-colors hover:bg-green/25 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {createAdr.isPending ? 'Saving…' : 'Create decision'}
+        </button>
+      </div>
     </form>
   );
 }
