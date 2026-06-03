@@ -1,0 +1,25 @@
+import type { AdrRepository } from '@application/ports/AdrRepository';
+import { CreateAdr } from '@application/use-cases/CreateAdr';
+import { GetAdr } from '@application/use-cases/GetAdr';
+import { ListAdrs } from '@application/use-cases/ListAdrs';
+import { systemClock } from '@infrastructure/system/systemClock';
+import { uuidIdGenerator } from '@infrastructure/system/uuidIdGenerator';
+
+export interface UseCases {
+  readonly createAdr: CreateAdr;
+  readonly getAdr: GetAdr;
+  readonly listAdrs: ListAdrs;
+}
+
+/**
+ * Composition root for the use cases: wires each one with the injected
+ * repository and the real system adapters (clock, id generator). The UI depends
+ * on these use cases, never on the concrete adapters.
+ */
+export function buildUseCases(repository: AdrRepository): UseCases {
+  return {
+    createAdr: new CreateAdr({ repository, idGenerator: uuidIdGenerator, clock: systemClock }),
+    getAdr: new GetAdr({ repository }),
+    listAdrs: new ListAdrs({ repository }),
+  };
+}
