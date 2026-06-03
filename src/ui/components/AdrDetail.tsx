@@ -1,12 +1,21 @@
 import type { Adr } from '@domain/adr/Adr';
 import { statusBadgeClass } from '@ui/components/statusStyles';
+import { useAcceptAdr, useRejectAdr } from '@ui/hooks/useAdrMutations';
+import type { SupersedeTarget } from '@ui/components/AdrForm';
 
 interface AdrDetailProps {
   readonly adr: Adr;
+  /** Start the two-step supersede flow for this (accepted) decision. */
+  readonly onSupersede?: (target: SupersedeTarget) => void;
 }
 
-/** Presentational detail view of a single decision. */
-export function AdrDetail({ adr }: AdrDetailProps) {
+/** Detail view of a single decision, with lifecycle actions (US2). */
+export function AdrDetail({ adr, onSupersede }: AdrDetailProps) {
+  const acceptAdr = useAcceptAdr();
+  const rejectAdr = useRejectAdr();
+  const pending = acceptAdr.isPending || rejectAdr.isPending;
+  const actionError = acceptAdr.error?.message ?? rejectAdr.error?.message ?? null;
+
   return (
     <article className="rounded-lg border border-border bg-bg-dark p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
@@ -49,6 +58,49 @@ export function AdrDetail({ adr }: AdrDetailProps) {
             </p>
           )}
         </footer>
+      )}
+
+      {(adr.status === 'proposed' || adr.status === 'accepted') && (
+        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">
+          {adr.status === 'proposed' && (
+            <>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => acceptAdr.mutate(adr.id)}
+                className="rounded-md border border-green/50 bg-green/15 px-3 py-1.5 text-sm font-medium text-green transition-colors hover:bg-green/25 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {acceptAdr.isPending ? 'Accepting…' : 'Accept'}
+              </button>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => rejectAdr.mutate(adr.id)}
+                className="rounded-md border border-red/50 bg-red/15 px-3 py-1.5 text-sm font-medium text-red transition-colors hover:bg-red/25 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {rejectAdr.isPending ? 'Rejecting…' : 'Reject'}
+              </button>
+            </>
+          )}
+          {adr.status === 'accepted' && onSupersede !== undefined && (
+            <button
+              type="button"
+              onClick={() => onSupersede({ id: adr.id, title: adr.title })}
+              className="rounded-md border border-amber/50 bg-amber/15 px-3 py-1.5 text-sm font-medium text-amber transition-colors hover:bg-amber/25"
+            >
+              Supersede with a new decision
+            </button>
+          )}
+        </div>
+      )}
+
+      {actionError !== null && (
+        <p
+          role="alert"
+          className="mt-3 rounded-md border border-red/40 bg-red/10 px-3 py-2 text-sm text-red"
+        >
+          {actionError}
+        </p>
       )}
     </article>
   );

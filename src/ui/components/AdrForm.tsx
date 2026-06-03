@@ -2,8 +2,21 @@ import { useState, type FormEvent } from 'react';
 import { adrFormSchema } from '@ui/schemas/adrFormSchema';
 import { useCreateAdr } from '@ui/hooks/useAdrMutations';
 
+/** The accepted decision this new one is being created to replace (step 1 of two-step supersede). */
+export interface SupersedeTarget {
+  readonly id: string;
+  readonly title: string;
+}
+
+interface AdrFormProps {
+  /** When set, the created decision will reference this target via `supersedes`. */
+  readonly supersedeTarget?: SupersedeTarget | null;
+  /** Called to exit "supersede" mode (cancel or after a successful create). */
+  readonly onClearSupersede?: () => void;
+}
+
 /** Form to create a new decision. UI state only; logic lives in the use case. */
-export function AdrForm() {
+export function AdrForm({ supersedeTarget = null, onClearSupersede }: AdrFormProps = {}) {
   const createAdr = useCreateAdr();
   const [title, setTitle] = useState('');
   const [scope, setScope] = useState('');
@@ -19,14 +32,18 @@ export function AdrForm() {
       return;
     }
     setError(null);
-    createAdr.mutate(parsed.data, {
-      onSuccess: () => {
-        setTitle('');
-        setScope('');
-        setContext('');
-        setDecision('');
+    createAdr.mutate(
+      { ...parsed.data, supersedes: supersedeTarget?.id ?? null },
+      {
+        onSuccess: () => {
+          setTitle('');
+          setScope('');
+          setContext('');
+          setDecision('');
+          onClearSupersede?.();
+        },
       },
-    });
+    );
   }
 
   const fieldLabel = 'mb-1.5 block text-sm font-medium text-fg-dark';
@@ -37,6 +54,22 @@ export function AdrForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+      {supersedeTarget !== null && (
+        <div className="flex items-start justify-between gap-3 rounded-md border border-amber/40 bg-amber/10 px-3 py-2 text-sm text-amber">
+          <span>
+            Replacing <strong className="font-medium">{supersedeTarget.title}</strong>. Create this
+            decision, then accept it to supersede the original.
+          </span>
+          <button
+            type="button"
+            onClick={onClearSupersede}
+            className="shrink-0 text-comment underline transition-colors hover:text-fg"
+          >
+            Cancel
+          </button>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div>
           <label htmlFor="adr-title" className={fieldLabel}>
@@ -92,12 +125,12 @@ export function AdrForm() {
         />
       </div>
 
-      {error !== null && (
+      {(error !== null || createAdr.isError) && (
         <p
           role="alert"
           className="rounded-md border border-red/40 bg-red/10 px-3 py-2 text-sm text-red"
         >
-          {error}
+          {error ?? createAdr.error?.message ?? 'Something went wrong.'}
         </p>
       )}
 
@@ -107,7 +140,11 @@ export function AdrForm() {
           disabled={createAdr.isPending}
           className="rounded-md border border-green/50 bg-green/15 px-4 py-2 text-sm font-medium text-green transition-colors hover:bg-green/25 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {createAdr.isPending ? 'Saving…' : 'Create decision'}
+          {createAdr.isPending
+            ? 'Saving…'
+            : supersedeTarget !== null
+              ? 'Create replacement'
+              : 'Create decision'}
         </button>
       </div>
     </form>

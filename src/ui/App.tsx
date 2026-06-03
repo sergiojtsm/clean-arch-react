@@ -3,13 +3,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RepositoryProvider } from '@ui/composition/RepositoryContext';
 import { buildRepository } from '@ui/composition/buildRepository';
 import { useAdr } from '@ui/hooks/useAdrs';
-import { AdrForm } from '@ui/components/AdrForm';
+import { AdrForm, type SupersedeTarget } from '@ui/components/AdrForm';
 import { AdrList } from '@ui/components/AdrList';
 import { AdrDetail } from '@ui/components/AdrDetail';
 
-/** The ADR management screen (US1): create, list, and view decisions. */
+/** The ADR management screen (US1 + US2): create, list, view, and run lifecycle actions. */
 function AdrManagementPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [superseding, setSuperseding] = useState<SupersedeTarget | null>(null);
   const { data: selected } = useAdr(selectedId);
 
   return (
@@ -31,7 +32,10 @@ function AdrManagementPage() {
         <h2 className="mb-5 text-sm font-medium uppercase tracking-widest text-cyan">
           New decision
         </h2>
-        <AdrForm />
+        <AdrForm
+          supersedeTarget={superseding}
+          onClearSupersede={() => setSuperseding(null)}
+        />
       </section>
 
       <section className="mb-10">
@@ -41,7 +45,7 @@ function AdrManagementPage() {
 
       {selected != null && (
         <section>
-          <AdrDetail adr={selected} />
+          <AdrDetail adr={selected} onSupersede={setSuperseding} />
         </section>
       )}
     </main>

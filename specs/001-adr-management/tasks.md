@@ -117,17 +117,17 @@ transición inválida → se rechaza con motivo.
 
 ### Tests for User Story 2 (application layer)
 
-- [ ] T028 [P] [US2] Write failing tests for `AcceptDecision` incl. two-step supersede (target must be accepted, atomic saveMany, self-reference rejected) in `tests/application/AcceptDecision.test.ts`
-- [ ] T029 [P] [US2] Write failing tests for `RejectDecision` (proposed → rejected, invalid from other states) in `tests/application/RejectDecision.test.ts`
+- [X] T028 [P] [US2] Write failing tests for `AcceptDecision` incl. two-step supersede (target must be accepted, atomic saveMany, self-reference rejected) in `tests/application/AcceptDecision.test.ts`
+- [X] T029 [P] [US2] Write failing tests for `RejectDecision` (proposed → rejected, invalid from other states) in `tests/application/RejectDecision.test.ts`
 
 ### Implementation for User Story 2
 
-- [ ] T030 [P] [US2] Implement `RejectDecision` use case in `src/application/use-cases/RejectDecision.ts`
-- [ ] T031 [US2] Implement `AcceptDecision` use case (accept + two-step supersede via `saveMany`) in `src/application/use-cases/AcceptDecision.ts`
-- [ ] T032 [P] [US2] Write a test verifying `InMemoryAdrRepository.saveMany` atomicity (contract C-4: persists all or none) in `tests/application/InMemoryAdrRepository.saveMany.test.ts` (`saveMany` itself is implemented in T014)
-- [ ] T033 [US2] Implement `saveMany` (batch `PUT /api/adrs`) in `src/infrastructure/storage/FileAdrRepository.ts` and the batch endpoint in `server/index.ts` (depends on T031)
-- [ ] T034 [US2] Extend `useAdrMutations` with accept/reject/supersede in `src/ui/hooks/useAdrMutations.ts` (depends on T030, T031)
-- [ ] T035 [US2] Add accept/reject actions and the "supersede" creation flow to `src/ui/components/AdrDetail.tsx` and `src/ui/components/AdrForm.tsx` (depends on T034)
+- [X] T030 [P] [US2] Implement `RejectDecision` use case in `src/application/use-cases/RejectDecision.ts`
+- [X] T031 [US2] Implement `AcceptDecision` use case (accept + two-step supersede via `saveMany`) in `src/application/use-cases/AcceptDecision.ts`
+- [X] T032 [P] [US2] Write a test verifying `InMemoryAdrRepository.saveMany` atomicity (contract C-4: persists all or none) in `tests/application/InMemoryAdrRepository.saveMany.test.ts` (`saveMany` itself is implemented in T014)
+- [X] T033 [US2] Implement `saveMany` (batch `PUT /api/adrs`) in `src/infrastructure/storage/FileAdrRepository.ts` and the batch endpoint in `server/index.ts` (depends on T031)
+- [X] T034 [US2] Extend `useAdrMutations` with accept/reject/supersede in `src/ui/hooks/useAdrMutations.ts` (depends on T030, T031)
+- [X] T035 [US2] Add accept/reject actions and the "supersede" creation flow to `src/ui/components/AdrDetail.tsx` and `src/ui/components/AdrForm.tsx` (depends on T034)
 
 **Checkpoint**: US1 y US2 funcionan de forma independiente.
 

@@ -2,6 +2,8 @@ import type { AdrRepository } from '@application/ports/AdrRepository';
 import { CreateAdr } from '@application/use-cases/CreateAdr';
 import { GetAdr } from '@application/use-cases/GetAdr';
 import { ListAdrs } from '@application/use-cases/ListAdrs';
+import { AcceptDecision } from '@application/use-cases/AcceptDecision';
+import { RejectDecision } from '@application/use-cases/RejectDecision';
 import { systemClock } from '@infrastructure/system/systemClock';
 import { uuidIdGenerator } from '@infrastructure/system/uuidIdGenerator';
 
@@ -9,6 +11,8 @@ export interface UseCases {
   readonly createAdr: CreateAdr;
   readonly getAdr: GetAdr;
   readonly listAdrs: ListAdrs;
+  readonly acceptDecision: AcceptDecision;
+  readonly rejectDecision: RejectDecision;
 }
 
 /**
@@ -21,5 +25,7 @@ export function buildUseCases(repository: AdrRepository): UseCases {
     createAdr: new CreateAdr({ repository, idGenerator: uuidIdGenerator, clock: systemClock }),
     getAdr: new GetAdr({ repository }),
     listAdrs: new ListAdrs({ repository }),
+    acceptDecision: new AcceptDecision({ repository, clock: systemClock }),
+    rejectDecision: new RejectDecision({ repository, clock: systemClock }),
   };
 }
