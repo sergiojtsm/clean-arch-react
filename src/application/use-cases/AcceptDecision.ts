@@ -1,5 +1,6 @@
 import { type Adr, accept, markSuperseded } from '@domain/adr/Adr';
 import { adrId } from '@domain/adr/AdrId';
+import { AdrStatusValue } from '@domain/adr/AdrStatus';
 import type { AdrRepository } from '@application/ports/AdrRepository';
 import type { Clock } from '@application/ports/Clock';
 import { NotFoundError } from '@application/errors';
@@ -38,7 +39,7 @@ export class AcceptDecision {
     if (target === null) {
       throw new NotFoundError(existing.supersedes);
     }
-    if (target.status !== 'accepted') {
+    if (target.status !== AdrStatusValue.ACCEPTED) {
       throw new SupersedeTargetNotAcceptedError();
     }
 

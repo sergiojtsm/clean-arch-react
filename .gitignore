@@ -10,3 +10,6 @@ coverage/
 
 # ADR Markdown data written by the local file server (runtime data, not source)
 docs/adr-data/
+
+# ADR candidates under review — not committed until validated
+docs/adr/candidates/

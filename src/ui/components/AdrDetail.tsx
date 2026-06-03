@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Adr } from '@domain/adr/Adr';
+import { AdrStatusValue } from '@domain/adr/AdrStatus';
 import { statusBadgeClass } from '@ui/components/statusStyles';
 import { useAcceptAdr, useRejectAdr, useEditAdr, useDeleteAdr } from '@ui/hooks/useAdrMutations';
 import type { SupersedeTarget } from '@ui/components/AdrForm';
@@ -35,8 +36,8 @@ export function AdrDetail({ adr, onSupersede, onDeleted }: AdrDetailProps) {
     deleteAdr.error?.message ??
     null;
 
-  const canEdit = adr.status === 'proposed';
-  const canDelete = adr.status === 'proposed' || adr.status === 'rejected';
+  const canEdit = adr.status === AdrStatusValue.PROPOSED;
+  const canDelete = adr.status === AdrStatusValue.PROPOSED || adr.status === AdrStatusValue.REJECTED;
 
   if (editing) {
     return <EditPanel adr={adr} onDone={() => setEditing(false)} />;
@@ -70,14 +71,14 @@ export function AdrDetail({ adr, onSupersede, onDeleted }: AdrDetailProps) {
         </section>
       )}
 
-      {(adr.supersedes !== null || adr.status === 'superseded') && (
+      {(adr.supersedes !== null || adr.status === AdrStatusValue.SUPERSEDED) && (
         <footer className="mt-5 border-t border-border pt-4 text-sm text-comment">
           {adr.supersedes !== null && (
             <p>
               <strong className="font-medium text-fg-dark">Supersedes:</strong> {adr.supersedes}
             </p>
           )}
-          {adr.status === 'superseded' && (
+          {adr.status === AdrStatusValue.SUPERSEDED && (
             <p>
               <strong className="font-medium text-fg-dark">Superseded by:</strong>{' '}
               {adr.supersededBy}
@@ -87,7 +88,7 @@ export function AdrDetail({ adr, onSupersede, onDeleted }: AdrDetailProps) {
       )}
 
       <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">
-        {adr.status === 'proposed' && (
+        {adr.status === AdrStatusValue.PROPOSED && (
           <>
             <button
               type="button"
@@ -107,7 +108,7 @@ export function AdrDetail({ adr, onSupersede, onDeleted }: AdrDetailProps) {
             </button>
           </>
         )}
-        {adr.status === 'accepted' && onSupersede !== undefined && (
+        {adr.status === AdrStatusValue.ACCEPTED && onSupersede !== undefined && (
           <button
             type="button"
             onClick={() => onSupersede({ id: adr.id, title: adr.title })}

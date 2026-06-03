@@ -6,6 +6,13 @@ export const ADR_STATUSES = ['proposed', 'accepted', 'rejected', 'superseded'] a
 
 export type AdrStatus = (typeof ADR_STATUSES)[number];
 
+export const AdrStatusValue = {
+  PROPOSED: 'proposed',
+  ACCEPTED: 'accepted',
+  REJECTED: 'rejected',
+  SUPERSEDED: 'superseded',
+} as const satisfies Record<string, AdrStatus>;
+
 /**
  * Allowed state transitions (origin → permitted destinations).
  *

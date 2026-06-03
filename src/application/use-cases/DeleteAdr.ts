@@ -1,9 +1,10 @@
 import { adrId } from '@domain/adr/AdrId';
+import { AdrStatusValue } from '@domain/adr/AdrStatus';
 import type { AdrRepository } from '@application/ports/AdrRepository';
 import { NotFoundError } from '@application/errors';
 import { NotDeletableError } from '@domain/adr/errors';
 
-const DELETABLE_STATUSES = new Set(['proposed', 'rejected']);
+const DELETABLE_STATUSES = new Set([AdrStatusValue.PROPOSED, AdrStatusValue.REJECTED]);
 
 export interface DeleteAdrDeps {
   readonly repository: AdrRepository;

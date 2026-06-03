@@ -4,6 +4,11 @@ import type { AdrFilter, AdrRepository } from '@application/ports/AdrRepository'
 import { InfrastructureError } from '@infrastructure/errors';
 import { adrListSchema, adrSchema, toDomain, toDto } from './schemas/adrSchema';
 
+const API_ROUTES = {
+  adrs: '/adrs',
+  adrById: (id: string) => `/adrs/${encodeURIComponent(id)}`,
+} as const;
+
 /**
  * HTTP adapter for the AdrRepository port. Talks to the minimal Express file
  * server (see contracts/storage-http-api.md). Validates every response with Zod
@@ -14,7 +19,7 @@ export class FileAdrRepository implements AdrRepository {
   constructor(private readonly baseUrl: string = '/api') {}
 
   async list(filter?: AdrFilter): Promise<Adr[]> {
-    const res = await fetch(`${this.baseUrl}/adrs`);
+    const res = await fetch(`${this.baseUrl}${API_ROUTES.adrs}`);
     if (!res.ok) {
       throw new InfrastructureError(`Failed to list ADRs (HTTP ${res.status}).`);
     }
@@ -33,7 +38,7 @@ export class FileAdrRepository implements AdrRepository {
   }
 
   async getById(id: AdrId): Promise<Adr | null> {
-    const res = await fetch(`${this.baseUrl}/adrs/${encodeURIComponent(id)}`);
+    const res = await fetch(`${this.baseUrl}${API_ROUTES.adrById(id)}`);
     if (res.status === 404) {
       return null;
     }
@@ -44,7 +49,7 @@ export class FileAdrRepository implements AdrRepository {
   }
 
   async save(adr: Adr): Promise<void> {
-    const res = await fetch(`${this.baseUrl}/adrs/${encodeURIComponent(adr.id)}`, {
+    const res = await fetch(`${this.baseUrl}${API_ROUTES.adrById(adr.id)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(toDto(adr)),
@@ -55,7 +60,7 @@ export class FileAdrRepository implements AdrRepository {
   }
 
   async saveMany(adrs: readonly Adr[]): Promise<void> {
-    const res = await fetch(`${this.baseUrl}/adrs`, {
+    const res = await fetch(`${this.baseUrl}${API_ROUTES.adrs}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(adrs.map(toDto)),
@@ -66,7 +71,7 @@ export class FileAdrRepository implements AdrRepository {
   }
 
   async delete(id: AdrId): Promise<void> {
-    const res = await fetch(`${this.baseUrl}/adrs/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    const res = await fetch(`${this.baseUrl}${API_ROUTES.adrById(id)}`, { method: 'DELETE' });
     if (!res.ok && res.status !== 404) {
       throw new InfrastructureError(`Failed to delete ADR ${id} (HTTP ${res.status}).`);
     }
