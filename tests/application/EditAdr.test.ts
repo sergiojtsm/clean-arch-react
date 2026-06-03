@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { EditAdr } from '@application/use-cases/EditAdr';
+import { makeEditAdr } from '@application/use-cases/EditAdr';
 import { NotFoundError } from '@application/errors';
 import { InMemoryAdrRepository } from '@infrastructure/storage/InMemoryAdrRepository';
 import { accept, createAdr, type Adr } from '@domain/adr/Adr';
@@ -22,7 +22,7 @@ function proposed(id: string): Adr {
 
 function makeSut(seed: readonly Adr[]) {
   const repository = new InMemoryAdrRepository(seed);
-  const sut = new EditAdr({ repository, clock: () => LATER });
+  const sut = makeEditAdr({ repository, clock: () => LATER });
   return { sut, repository };
 }
 
@@ -30,7 +30,7 @@ describe('EditAdr', () => {
   it('edits a proposed decision and bumps updatedAt', async () => {
     const { sut, repository } = makeSut([proposed('a')]);
 
-    const result = await sut.execute({ id: 'a', patch: { title: 'New title', scope: 'api' } });
+    const result = await sut({ id: 'a', patch: { title: 'New title', scope: 'api' } });
 
     expect(result.title).toBe('New title');
     expect(result.scope).toBe('api');
@@ -43,22 +43,16 @@ describe('EditAdr', () => {
   it('throws FrozenContentError when the decision is not proposed', async () => {
     const accepted = accept(proposed('a'), NOW);
     const { sut } = makeSut([accepted]);
-    await expect(sut.execute({ id: 'a', patch: { title: 'x' } })).rejects.toThrow(
-      FrozenContentError,
-    );
+    await expect(sut({ id: 'a', patch: { title: 'x' } })).rejects.toThrow(FrozenContentError);
   });
 
   it('throws ValidationError when the resulting title is empty', async () => {
     const { sut } = makeSut([proposed('a')]);
-    await expect(sut.execute({ id: 'a', patch: { title: '   ' } })).rejects.toThrow(
-      ValidationError,
-    );
+    await expect(sut({ id: 'a', patch: { title: '   ' } })).rejects.toThrow(ValidationError);
   });
 
   it('throws NotFoundError when the decision does not exist', async () => {
     const { sut } = makeSut([]);
-    await expect(sut.execute({ id: 'ghost', patch: { title: 'x' } })).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(sut({ id: 'ghost', patch: { title: 'x' } })).rejects.toThrow(NotFoundError);
   });
 });

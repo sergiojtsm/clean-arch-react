@@ -14,21 +14,16 @@ export interface EditAdrDeps {
   readonly clock: Clock;
 }
 
-/**
- * Edits the content of a decision while it is still `proposed`. The domain
- * `editContent` enforces the rules: `FrozenContentError` on any non-proposed
- * state and `ValidationError` if a required field would become empty.
- */
-export class EditAdr {
-  constructor(private readonly deps: EditAdrDeps) {}
+export type EditAdrFn = (input: EditAdrInput) => Promise<Adr>;
 
-  async execute(input: EditAdrInput): Promise<Adr> {
-    const existing = await this.deps.repository.getById(adrId(input.id));
+export function makeEditAdr(deps: EditAdrDeps): EditAdrFn {
+  return async (input) => {
+    const existing = await deps.repository.getById(adrId(input.id));
     if (existing === null) {
       throw new NotFoundError(input.id);
     }
-    const edited = editContent(existing, input.patch, this.deps.clock());
-    await this.deps.repository.save(edited);
+    const edited = editContent(existing, input.patch, deps.clock());
+    await deps.repository.save(edited);
     return edited;
-  }
+  };
 }

@@ -8,7 +8,7 @@ export function useAdrList(filter?: AdrFilter) {
   const { listAdrs } = useUseCases();
   return useQuery<Adr[]>({
     queryKey: ['adrs', filter ?? null],
-    queryFn: () => listAdrs.execute(filter),
+    queryFn: () => listAdrs(filter),
   });
 }
 
@@ -17,7 +17,7 @@ export function useAdr(id: string | null) {
   const { getAdr } = useUseCases();
   return useQuery<Adr | null>({
     queryKey: ['adr', id],
-    queryFn: () => (id !== null ? getAdr.execute(id) : Promise.resolve(null)),
+    queryFn: () => (id !== null ? getAdr(id) : Promise.resolve(null)),
     enabled: id !== null,
   });
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { RejectDecision } from '@application/use-cases/RejectDecision';
+import { makeRejectDecision } from '@application/use-cases/RejectDecision';
 import { NotFoundError } from '@application/errors';
 import { InMemoryAdrRepository } from '@infrastructure/storage/InMemoryAdrRepository';
 import { accept, createAdr, type Adr } from '@domain/adr/Adr';
@@ -15,7 +15,7 @@ function proposed(id: string): Adr {
 
 function makeSut(seed: readonly Adr[]) {
   const repository = new InMemoryAdrRepository(seed);
-  const sut = new RejectDecision({ repository, clock: () => LATER });
+  const sut = makeRejectDecision({ repository, clock: () => LATER });
   return { sut, repository };
 }
 
@@ -23,7 +23,7 @@ describe('RejectDecision', () => {
   it('rejects a proposed decision and persists it with the clock timestamp', async () => {
     const { sut, repository } = makeSut([proposed('a')]);
 
-    const result = await sut.execute('a');
+    const result = await sut('a');
 
     expect(result.status).toBe('rejected');
     expect(result.updatedAt).toBe(LATER);
@@ -34,11 +34,11 @@ describe('RejectDecision', () => {
   it('throws InvalidTransitionError when the decision is not proposed', async () => {
     const alreadyAccepted = accept(proposed('a'), NOW);
     const { sut } = makeSut([alreadyAccepted]);
-    await expect(sut.execute('a')).rejects.toThrow(InvalidTransitionError);
+    await expect(sut('a')).rejects.toThrow(InvalidTransitionError);
   });
 
   it('throws NotFoundError when the decision does not exist', async () => {
     const { sut } = makeSut([]);
-    await expect(sut.execute('ghost')).rejects.toThrow(NotFoundError);
+    await expect(sut('ghost')).rejects.toThrow(NotFoundError);
   });
 });

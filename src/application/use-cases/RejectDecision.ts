@@ -9,21 +9,16 @@ export interface RejectDecisionDeps {
   readonly clock: Clock;
 }
 
-/**
- * Rejects a proposed decision (proposed → rejected) and persists it. The
- * transition rule itself lives in the domain (`reject`), which throws
- * `InvalidTransitionError` from any non-proposed state.
- */
-export class RejectDecision {
-  constructor(private readonly deps: RejectDecisionDeps) {}
+export type RejectDecisionFn = (id: string) => Promise<Adr>;
 
-  async execute(id: string): Promise<Adr> {
-    const existing = await this.deps.repository.getById(adrId(id));
+export function makeRejectDecision(deps: RejectDecisionDeps): RejectDecisionFn {
+  return async (id) => {
+    const existing = await deps.repository.getById(adrId(id));
     if (existing === null) {
       throw new NotFoundError(id);
     }
-    const rejected = reject(existing, this.deps.clock());
-    await this.deps.repository.save(rejected);
+    const rejected = reject(existing, deps.clock());
+    await deps.repository.save(rejected);
     return rejected;
-  }
+  };
 }

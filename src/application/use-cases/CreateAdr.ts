@@ -9,7 +9,6 @@ export interface CreateAdrInput {
   readonly scope: string;
   readonly context?: string;
   readonly decision?: string;
-  /** Id of an accepted decision this one is intended to replace (two-step supersede). */
   readonly supersedes?: string | null;
 }
 
@@ -19,18 +18,13 @@ export interface CreateAdrDeps {
   readonly clock: Clock;
 }
 
-/**
- * Creates a new decision in the "proposed" state and persists it. The use case
- * owns id and timestamp generation (the server does not); validation rules are
- * delegated to the domain smart constructor.
- */
-export class CreateAdr {
-  constructor(private readonly deps: CreateAdrDeps) {}
+export type CreateAdrFn = (input: CreateAdrInput) => Promise<Adr>;
 
-  async execute(input: CreateAdrInput): Promise<Adr> {
-    const now = this.deps.clock();
+export function makeCreateAdr(deps: CreateAdrDeps): CreateAdrFn {
+  return async (input) => {
+    const now = deps.clock();
     const adr = createAdr({
-      id: adrId(this.deps.idGenerator()),
+      id: adrId(deps.idGenerator()),
       title: input.title,
       scope: input.scope,
       context: input.context ?? '',
@@ -38,7 +32,7 @@ export class CreateAdr {
       supersedes: input.supersedes != null ? adrId(input.supersedes) : null,
       createdAt: now,
     });
-    await this.deps.repository.save(adr);
+    await deps.repository.save(adr);
     return adr;
-  }
+  };
 }

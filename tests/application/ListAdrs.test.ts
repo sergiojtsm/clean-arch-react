@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ListAdrs } from '@application/use-cases/ListAdrs';
+import { makeListAdrs } from '@application/use-cases/ListAdrs';
 import { InMemoryAdrRepository } from '@infrastructure/storage/InMemoryAdrRepository';
 import { accept, createAdr, reject } from '@domain/adr/Adr';
 import { adrId } from '@domain/adr/AdrId';
@@ -17,25 +17,25 @@ function seeded() {
     NOW,
   );
   const repository = new InMemoryAdrRepository([buildScope, acceptedBuild, rejectedApi]);
-  return { sut: new ListAdrs({ repository }), repository };
+  return { sut: makeListAdrs({ repository }), repository };
 }
 
 describe('ListAdrs', () => {
   it('returns all decisions when no filter is given', async () => {
     const { sut } = seeded();
-    const all = await sut.execute();
+    const all = await sut();
     expect(all).toHaveLength(3);
   });
 
   it('filters by status', async () => {
     const { sut } = seeded();
-    const accepted = await sut.execute({ status: 'accepted' });
+    const accepted = await sut({ status: 'accepted' });
     expect(accepted.map((a) => a.id)).toEqual(['b']);
   });
 
   it('filters by scope', async () => {
     const { sut } = seeded();
-    const build = await sut.execute({ scope: 'build' });
+    const build = await sut({ scope: 'build' });
     expect(build.map((a) => a.id).sort()).toEqual(['a', 'b']);
   });
 });

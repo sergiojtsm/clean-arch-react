@@ -6,11 +6,8 @@ export interface GetAdrDeps {
   readonly repository: AdrRepository;
 }
 
-/** Fetches a single decision by id, or null if it does not exist. */
-export class GetAdr {
-  constructor(private readonly deps: GetAdrDeps) {}
+export type GetAdrFn = (id: string) => Promise<Adr | null>;
 
-  execute(id: string): Promise<Adr | null> {
-    return this.deps.repository.getById(adrId(id));
-  }
+export function makeGetAdr(deps: GetAdrDeps): GetAdrFn {
+  return (id) => deps.repository.getById(adrId(id));
 }

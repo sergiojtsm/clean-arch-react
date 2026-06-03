@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { AcceptDecision } from '@application/use-cases/AcceptDecision';
+import { makeAcceptDecision } from '@application/use-cases/AcceptDecision';
 import { NotFoundError } from '@application/errors';
 import { InMemoryAdrRepository } from '@infrastructure/storage/InMemoryAdrRepository';
 import { accept, createAdr, type Adr } from '@domain/adr/Adr';
@@ -21,8 +21,7 @@ function proposed(id: string, props: Partial<{ scope: string; supersedes: string
 
 function makeSut(seed: readonly Adr[]) {
   const repository = new InMemoryAdrRepository(seed);
-  const clock = () => LATER;
-  const sut = new AcceptDecision({ repository, clock });
+  const sut = makeAcceptDecision({ repository, clock: () => LATER });
   return { sut, repository };
 }
 
@@ -30,7 +29,7 @@ describe('AcceptDecision', () => {
   it('accepts a proposed decision and persists it with the clock timestamp', async () => {
     const { sut, repository } = makeSut([proposed('a')]);
 
-    const result = await sut.execute('a');
+    const result = await sut('a');
 
     expect(result.status).toBe('accepted');
     expect(result.updatedAt).toBe(LATER);
@@ -39,11 +38,11 @@ describe('AcceptDecision', () => {
   });
 
   it('two-step supersede: accepting a replacement supersedes the accepted target atomically', async () => {
-    const target = accept(proposed('target'), NOW); // already accepted
+    const target = accept(proposed('target'), NOW);
     const replacement = proposed('repl', { supersedes: 'target' });
     const { sut, repository } = makeSut([target, replacement]);
 
-    const result = await sut.execute('repl');
+    const result = await sut('repl');
 
     expect(result.status).toBe('accepted');
     const storedTarget = await repository.getById(adrId('target'));
@@ -52,13 +51,12 @@ describe('AcceptDecision', () => {
   });
 
   it('rejects supersede when the target is not accepted (target still proposed)', async () => {
-    const target = proposed('target'); // proposed, NOT accepted
+    const target = proposed('target');
     const replacement = proposed('repl', { supersedes: 'target' });
     const { sut, repository } = makeSut([target, replacement]);
 
-    await expect(sut.execute('repl')).rejects.toThrow(SupersedeTargetNotAcceptedError);
+    await expect(sut('repl')).rejects.toThrow(SupersedeTargetNotAcceptedError);
 
-    // Nothing changed: the replacement was not accepted.
     const storedRepl = await repository.getById(adrId('repl'));
     expect(storedRepl?.status).toBe('proposed');
   });
@@ -66,17 +64,17 @@ describe('AcceptDecision', () => {
   it('throws InvalidTransitionError when the decision is not proposed', async () => {
     const alreadyAccepted = accept(proposed('a'), NOW);
     const { sut } = makeSut([alreadyAccepted]);
-    await expect(sut.execute('a')).rejects.toThrow(InvalidTransitionError);
+    await expect(sut('a')).rejects.toThrow(InvalidTransitionError);
   });
 
   it('throws NotFoundError when the decision does not exist', async () => {
     const { sut } = makeSut([]);
-    await expect(sut.execute('ghost')).rejects.toThrow(NotFoundError);
+    await expect(sut('ghost')).rejects.toThrow(NotFoundError);
   });
 
   it('throws NotFoundError when the supersede target does not exist', async () => {
     const replacement = proposed('repl', { supersedes: 'missing' });
     const { sut } = makeSut([replacement]);
-    await expect(sut.execute('repl')).rejects.toThrow(NotFoundError);
+    await expect(sut('repl')).rejects.toThrow(NotFoundError);
   });
 });
