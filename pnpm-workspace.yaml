@@ -1,0 +1,6 @@
+# pnpm 11+ reads build-script approvals here.
+# NOT a monorepo: there is no `packages:` key, so no workspace member packages
+# are defined. This file exists ONLY to approve esbuild's postinstall (esbuild
+# ships a native binary built via a postinstall script, used by Vite/Vitest).
+allowBuilds:
+  esbuild: true

@@ -1,7 +1,12 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: (template) → 1.0.0 (ratificación inicial)
+Version change: 1.0.0 → 1.1.0 (2026-06-03)
+  - MINOR: ampliada la guía de "Flujo de Desarrollo" con la subsección "Cadencia de commits"
+    (un commit por artefacto SDD / por fase, aprobación humana en checkpoint, squash al cerrar).
+  - Sin cambios en principios. Templates SDD sin cambios.
+
+Version change previa: (template) → 1.0.0 (ratificación inicial)
 
 Principios modificados:
   [PRINCIPLE_1_NAME] → I. Arquitectura en Capas
@@ -117,6 +122,20 @@ Las funcionalidades siguen el ciclo Spec Kit:
 Todo el trabajo DEBE realizarse en ramas de feature.
 Los commits directos a `main` están prohibidos.
 
+### Cadencia de commits
+
+- Una rama por feature (la crea `speckit.git.feature`). Sin commits directos a `main`.
+- Se crea **un commit por artefacto SDD** (`spec`, `plan`, `tasks`) y **un commit por fase de
+  implementación** (Setup, Foundational, y cada User Story). Granularidad por-tarea NO; el
+  límite es el artefacto o la fase.
+- Los commits los realiza el agente **en el checkpoint de cada fase, con la aprobación
+  explícita de la persona** (no hay auto-commit silencioso). El auto-commit de
+  `.specify/extensions/git/git-config.yml` permanece desactivado por defecto; activarlo es una
+  decisión consciente, no el modo por defecto.
+- Mensajes de commit con prefijo convencional (`feat`, `docs`, `chore`, `test`, `refactor`) y
+  alcance por capa cuando aplique (p. ej. `feat(domain): ...`).
+- Al cerrar la feature: **squash merge** a `main` y borrado de la rama.
+
 ## Governance
 
 Esta constitución tiene precedencia sobre cualquier otra práctica en el proyecto.
@@ -137,4 +156,4 @@ la constitución prevalece salvo que se ratifique una enmienda.
 en `plan.md` antes de aprobar. Las violaciones DEBEN resolverse o documentarse
 en la tabla de Complejidad con justificación.
 
-**Versión**: 1.0.0 | **Ratificada**: 2026-06-01 | **Última modificación**: 2026-06-01
+**Versión**: 1.1.0 | **Ratificada**: 2026-06-01 | **Última modificación**: 2026-06-03

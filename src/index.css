@@ -1,0 +1,64 @@
+@import 'tailwindcss';
+
+/*
+ * TOKENS — single source of truth (Tailwind v4 CSS-first @theme).
+ * Palette: Tokyo Night (real hex values, no invented colors).
+ * Semantic state tokens map ADR status -> terminal color: the color
+ * communicates state, it does not merely decorate.
+ */
+@theme {
+  /* Typography */
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Tokyo Night — surfaces */
+  --color-bg: #1a1b26;
+  --color-bg-dark: #16161e;
+  --color-bg-highlight: #292e42;
+  --color-border: #3b4261;
+
+  /* Tokyo Night — text */
+  --color-fg: #c0caf5;
+  --color-fg-dark: #a9b1d6;
+  --color-comment: #565f89;
+  --color-dim-fg: #9aa5ce;
+
+  /* Tokyo Night — accents */
+  --color-blue: #7aa2f7;
+  --color-cyan: #7dcfff;
+  --color-green: #9ece6a;
+  --color-amber: #e0af68;
+  --color-red: #f7768e;
+  --color-magenta: #bb9af7;
+
+  /* Semantic ADR status accents */
+  --color-status-proposed: #e0af68; /* amber */
+  --color-status-accepted: #9ece6a; /* green */
+  --color-status-rejected: #f7768e; /* red */
+  --color-status-superseded: #565f89; /* dim/gray */
+}
+
+/*
+ * Base layer only: element defaults + accessible focus.
+ * No component selectors (.card {}) live here — component styling
+ * is done with Tailwind utilities inside each component.
+ */
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Visible focus for keyboard users (WCAG 2.4.7). */
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}

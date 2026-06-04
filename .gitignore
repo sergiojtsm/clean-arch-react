@@ -1,7 +1,15 @@
 node_modules/
 dist/
+build/
+coverage/
 .env
 .env.local
 .claude/settings.local.json
 *.log
 .DS_Store
+
+# ADR Markdown data written by the local file server (runtime data, not source)
+docs/adr-data/
+
+# ADR candidates under review — not committed until validated
+docs/adr/candidates/
