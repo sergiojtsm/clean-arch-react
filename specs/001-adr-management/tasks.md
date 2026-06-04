@@ -165,7 +165,7 @@ solo las coincidentes; editar una `proposed`; intentar borrar una `accepted` →
 **Purpose**: Calidad, documentación y verificación final
 
 - [X] T045 [P] Verify `domain/` + `application/` coverage > 90% via `pnpm test:coverage` (constitution Principle V)
-- [ ] T046 [P] Write hand-authored ADRs in `docs/adr/` (why Vite not Next, why files not localStorage, why two adapters behind the AI port)
+- [X] T046 [P] Write hand-authored ADRs in `docs/adr/` (why Vite not Next, why files not localStorage, why two adapters behind the AI port)
 - [X] T047 [P] Write `README.md` (English): thesis + layer diagram + getting started + "Development methodology (SDD)" section
 - [X] T048 Run the manual verification flows from `quickstart.md` (8 flujos) end-to-end
 - [X] T049 [P] Final lint/format pass and remove any dead scaffolding
